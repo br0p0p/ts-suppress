@@ -40,7 +40,7 @@ yarn add -D ts-suppress
 bun add -d ts-suppress
 ```
 
-> **Note:** TypeScript 5.9 or 6 is a peer dependency. For TypeScript 7, see [Using with TypeScript 7](#using-with-typescript-7).
+> **Note:** TypeScript 5.9, 6, or 7.1+ is a peer dependency. See [Using with TypeScript 7](#using-with-typescript-7).
 
 ## Quick start
 
@@ -168,7 +168,9 @@ The plugin needs a tsserver from TypeScript 5.9 or 6. TypeScript 7's native lang
 
 ## Using with TypeScript 7
 
-TypeScript 7's `typescript` package no longer exposes the JS compiler API that ts-suppress uses. Keep TypeScript 7 for `tsc` and point `typescript` at TypeScript 6:
+On TypeScript 7.1 and later, the CLI uses TypeScript's native API (`typescript/unstable/*`) automatically, with no extra setup. Run with `--log-level debug` to see which backend was picked. The [editor plugin](#editor-integration) still needs TypeScript 5.9 or 6.
+
+TypeScript 7.0's API predates the one ts-suppress builds on. On 7.0, either upgrade to 7.1+ or keep 7.0 for `tsc` and point `typescript` at TypeScript 6:
 
 ```json
 {
@@ -179,7 +181,7 @@ TypeScript 7's `typescript` package no longer exposes the JS compiler API that t
 }
 ```
 
-`tsc` still runs TypeScript 7 (the TypeScript 6 package only ships a `tsc6` bin). TypeScript 6 and 7 can report slightly different errors, so a baseline recorded under 6 may need an `update` once 7 is your checker. Message wording isn't part of the key, so wording changes alone don't cause churn.
+`tsc` still runs TypeScript 7 (the TypeScript 6 package only ships a `tsc6` bin). TypeScript 6 and 7 can report slightly different errors, so a baseline recorded under one may need an `update` when you switch to the other. Message wording isn't part of the key, so wording changes alone don't cause churn.
 
 ## Comparison with ts-bulk-suppress
 
