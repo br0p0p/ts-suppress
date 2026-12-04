@@ -110,8 +110,10 @@ function create(typescript: typeof ts, info: ts.server.PluginCreateInfo): ts.Lan
     }
   }
 
-  // Delegate everything else to the wrapped service through the prototype chain.
-  const proxy: ts.LanguageService = Object.create(ls);
+  // Delegate everything else to the wrapped service. Copy its methods as own
+  // properties: plugins chained after this one build their proxies from
+  // Object.keys(info.languageService), which skips the prototype chain.
+  const proxy: ts.LanguageService = { ...ls };
   proxy.getSyntacticDiagnostics = (fileName) =>
     guarded(fileName, ls.getSyntacticDiagnostics(fileName), () =>
       ls.getSemanticDiagnostics(fileName),

@@ -236,6 +236,12 @@ describe("plugin", () => {
     const { plugin, languageService } = inMemory({ "a.ts": "const x = 1;" });
     expect(plugin.getProgram()).toBe(languageService.getProgram());
   });
+
+  // Plugins chained after this one copy `Object.keys(info.languageService)`.
+  test("exposes every wrapped method as an own property", () => {
+    const { plugin, languageService } = inMemory({ "a.ts": "const x = 1;" });
+    expect(Object.keys(plugin)).toEqual(expect.arrayContaining(Object.keys(languageService)));
+  });
 });
 
 // The golden baselines are what `suppress` writes for each fixture, so the plugin
