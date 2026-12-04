@@ -7,7 +7,7 @@ description: Use when working with TypeScript error suppressions, enabling stric
 
 Lets a project turn on stricter TypeScript options (e.g. `"strict": true`) before every existing error is fixed. Existing errors are recorded in `.ts-suppressions.json` instead of `@ts-ignore` comments. `ts-suppress check` fails on any error not in that file (a regression) and on any entry whose error has been fixed (stale), so the baseline can only shrink.
 
-Baselined errors still show in the editor and in plain `tsc` output. That's expected: in a project using ts-suppress, `ts-suppress check` is the type-check gate, not `tsc --noEmit`.
+Baselined errors still show in the editor and in plain `tsc` output. That's expected: in a project using ts-suppress, `ts-suppress check` is the type-check gate, not `tsc --noEmit`. If `tsconfig.json` lists `{ "name": "ts-suppress" }` in `compilerOptions.plugins`, the editor instead shows baselined errors as warnings (or hints, or hides them) and appends `(suppressed in .ts-suppressions.json)` to the message. That plugin affects editors only and never changes what `check` reports.
 
 ## Rules for agents
 

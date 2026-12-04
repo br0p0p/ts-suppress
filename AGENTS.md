@@ -31,7 +31,10 @@ src/
   backend/
     classic.ts         # TsProject over the TypeScript 5.9/6 JS API (the only module importing `typescript` at runtime)
   diagnostics.ts       # Maps TS pre-emit diagnostics to file+code+scope suppressions
+  baseline.ts          # Dependency-free baseline core shared with the plugin: filename, schema version, key, counts, parsing
   suppressions.ts      # Reads/writes .ts-suppressions.json, diff logic
+  plugin.ts            # tsserver language service plugin: softens baselined errors in editors
+  plugin-entry.cts     # CommonJS entry tsserver require()s; package.json#main points at its build output
   scope.ts             # AST traversal for dot-separated scope chains, over an injected ScopeAst adapter
   ignore.ts            # Detects/updates formatter ignore files (.prettierignore, .oxfmtignore)
   logger.ts            # consola-backed logger; setLogLevel() drives --log-level
@@ -80,6 +83,7 @@ Run focused tests with `pnpm test <file-pattern>` (filters test files) or `pnpm 
 ## Gotchas
 
 - Build uses a separate `tsconfig.build.json` — the root `tsconfig.json` is for development type-checking only
+- The tsserver plugin is built separately by `tsconfig.plugin.json` as CommonJS into `dist/plugin/` (tsserver loads plugins with `require()` and resolves them node10-style, ignoring `exports`). Everything `plugin.ts` imports ends up in that build, so keep it off `logger.ts`, `consola`, and the runtime `typescript` import: the plugin uses the `typescript` module tsserver passes in
 - Dev toolchain is split across two TypeScript versions: `tsc` (build, typecheck, lint-staged) is TypeScript 7 via the `@typescript/native` alias, while `import ts from "typescript"` resolves to the TypeScript 6 JS API (`@typescript/typescript6`). `tsc6` runs the old checker if needed. CI's extra test leg swaps in TypeScript 5.9 to cover the peer-range floor
 - Pre-commit hooks run via husky + lint-staged (lints JS/TS, formats everything)
 - TypeScript `^5.9.3 || ^6.0.0` is a peer dependency. TypeScript 7's `typescript` entry point has no JS API; `createProject` throws an actionable error on it

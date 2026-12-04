@@ -9,8 +9,8 @@ import {
   diffSuppressions,
   describeSuppression,
   SUPPRESSIONS_FILENAME,
-  SUPPRESSIONS_SCHEMA_VERSION,
 } from "./suppressions.js";
+import { SUPPRESSIONS_SCHEMA_VERSION } from "./baseline.js";
 import { logger } from "./logger.js";
 import type { Suppression } from "./types.js";
 

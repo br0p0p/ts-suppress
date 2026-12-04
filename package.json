@@ -31,8 +31,9 @@
     "!skills/_artifacts"
   ],
   "type": "module",
+  "main": "dist/plugin/plugin-entry.cjs",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.plugin.json && node -e \"require('node:fs').writeFileSync('dist/plugin/package.json', '{\\\"type\\\":\\\"commonjs\\\"}\\n')\"",
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

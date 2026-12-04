@@ -16,7 +16,7 @@ ts-suppress takes a different route:
 
 - **Strict for new code immediately.** Once the option is on, a new error anywhere fails `check`, including in files that already have baselined errors.
 - **No changes to your source.** The baseline lives in one file. There are no comments to review or merge, and no blame churn.
-- **Errors stay visible.** Your editor and `tsc` still show every baselined error, so the remaining work is visible where people write code. Only the CI gate treats them as known.
+- **Errors stay visible.** By default your editor and `tsc` still show every baselined error, so the remaining work is visible where people write code. Only the CI gate treats them as known. If you'd rather see them as warnings, or not at all, turn on the [editor plugin](#editor-integration).
 - **A ratchet that only tightens.** When you fix an error, `check` fails until the matching entry is removed, so progress gets committed and can't quietly slip back. The entry count is a progress metric you can track (`jq '.suppressions | length' .ts-suppressions.json`).
 - **Stable across unrelated edits.** Entries are keyed by file, error code, and enclosing named scope (e.g. `UserService.validate`). Line numbers and message text aren't part of the key, so adding lines, reformatting, or changing a type that shows up in an error message doesn't invalidate the baseline.
 - **Merge-friendly.** The file is sorted with one entry per line, so concurrent branches rarely conflict and conflicts are easy to resolve.
@@ -138,6 +138,33 @@ for pkg in packages/*; do (cd "$pkg" && npx ts-suppress check) || exit 1; done
 ts-suppress refuses to run against a solution-style root, meaning a `tsconfig.json` whose input files all belong to its `references` (including the `"files": []` form). Such a root either checks nothing or checks the packages' sources under the root's compiler options rather than each package's own. Both give a clean result that means nothing. A package with its own sources that also lists `references` to its dependencies is a normal composite project and works fine.
 
 The config file must be named `tsconfig.json`. There's no option to point at a different file.
+
+## Editor integration
+
+Editors get their errors from tsserver, the TypeScript language service, not from `ts-suppress`. So out of the box a baselined error looks like any other. ts-suppress ships an opt-in tsserver plugin that shows baselined errors as warnings instead, or hides them. Add it to `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "plugins": [{ "name": "ts-suppress", "severity": "warning" }]
+  }
+}
+```
+
+| `severity`            | Baselined errors show as                                        |
+| --------------------- | --------------------------------------------------------------- |
+| `"warning"` (default) | warnings, with `(suppressed in .ts-suppressions.json)` appended |
+| `"suggestion"`        | hints (VS Code draws them as faint dots, not squiggles)         |
+| `"off"`               | nothing; they disappear from the editor                         |
+
+- **Regressions stay errors.** Entries have no line numbers, so when a `file + code + scope` has more errors than the baseline records, the plugin can't tell which one is new. It then leaves every error under that key as an error.
+- **Editors only.** `tsc` ignores `compilerOptions.plugins`, so the CLI, CI, and `check` behave exactly as before. `check` is still the gate.
+- **Picks up baseline changes.** The plugin rereads `.ts-suppressions.json` when it changes, so no restart is needed after `prune` or `update`. tsserver doesn't watch that file, though, so an open file only picks up the new baseline the next time it's re-checked, for example after an edit.
+- **Fails open.** A missing, corrupt, or newer-version baseline leaves every error as is.
+
+tsserver only loads `compilerOptions.plugins` from the project's own `node_modules` when the editor runs the workspace's TypeScript. In VS Code, run **TypeScript: Select TypeScript Version** and pick **Use Workspace Version**. To prompt everyone on the team to do the same, commit `"typescript.tsdk": "node_modules/typescript/lib"` and `"typescript.enablePromptUseWorkspaceTsdk": true` in `.vscode/settings.json`. In other editors, check that the language server uses the project's `typescript` package rather than a bundled copy.
+
+The plugin needs a tsserver from TypeScript 5.9 or 6. TypeScript 7's native language server doesn't load tsserver plugins yet.
 
 ## Using with TypeScript 7
 
