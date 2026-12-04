@@ -1,0 +1,14 @@
+{
+  // The tsserver plugin, as CommonJS: tsserver loads plugins with require().
+  // The build marks dist/plugin as CommonJS with its own package.json.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": false,
+    "outDir": "./dist/plugin",
+    "rootDir": "./src"
+  },
+  "files": ["src/plugin-entry.cts"],
+  "include": []
+}
