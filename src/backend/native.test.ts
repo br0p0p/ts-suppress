@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { resolve } from "node:path";
-import * as sync from "@typescript/native/unstable/sync";
-import * as is from "@typescript/native/unstable/ast/is";
+import * as sync from "@typescript/native/sync";
+import * as is from "@typescript/native/ast/is";
 import { collectDiagnostics } from "../diagnostics.js";
 import { createClassicProject } from "./classic.js";
 import { createNativeProject } from "./native.js";

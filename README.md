@@ -168,7 +168,7 @@ The plugin needs a tsserver from TypeScript 5.9 or 6. TypeScript 7's native lang
 
 ## Using with TypeScript 7
 
-On TypeScript 7.1 and later, the CLI uses TypeScript's native API (`typescript/unstable/*`) automatically, with no extra setup. Run with `--log-level debug` to see which backend was picked. The [editor plugin](#editor-integration) still needs TypeScript 5.9 or 6.
+On TypeScript 7.1 and later, the CLI uses TypeScript's native API (`typescript/sync` and `typescript/ast/is`) automatically, with no extra setup. Run with `--log-level debug` to see which backend was picked. The [editor plugin](#editor-integration) still needs TypeScript 5.9 or 6.
 
 TypeScript 7.0's API predates the one ts-suppress builds on. On 7.0, either upgrade to 7.1+ or keep 7.0 for `tsc` and point `typescript` at TypeScript 6:
 

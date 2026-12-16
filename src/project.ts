@@ -91,7 +91,7 @@ export async function loadProject(
   cwd: string,
 ): Promise<{ project: TsProject; projectRoot: string }> {
   // On TypeScript 7 the "typescript" entry point is just version info, and the
-  // compiler API lives under `typescript/unstable/*`, which doesn't exist on 5.9
+  // compiler API lives under `typescript/sync` and `typescript/ast/is`, which don't exist on 5.9
   // or 6. So each backend is imported only once the version says it can load.
   const { version } = (await import("typescript")).default;
   const [major = 0, minor = 0] = version.split(".").map(Number);
@@ -122,7 +122,7 @@ type NativeModules = [NativeSync, NativeAstIs];
  * them; backend/native.ts has the real types.
  */
 async function loadNativeModules(): Promise<NativeModules> {
-  const syncSpecifier = "typescript/unstable/sync";
-  const isSpecifier = "typescript/unstable/ast/is";
+  const syncSpecifier = "typescript/sync";
+  const isSpecifier = "typescript/ast/is";
   return Promise.all([import(syncSpecifier), import(isSpecifier)]) as Promise<NativeModules>;
 }

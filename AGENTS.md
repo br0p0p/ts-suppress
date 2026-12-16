@@ -30,7 +30,7 @@ src/
   project.ts           # Backend-neutral TsProject interface, tsconfig discovery, leaf-project guard, loadProject()
   backend/
     classic.ts         # TsProject over the TypeScript 5.9/6 JS API
-    native.ts          # TsProject over TypeScript 7.1+'s `typescript/unstable/*` API (child process; dispose() closes it)
+    native.ts          # TsProject over TypeScript 7.1+'s `typescript/sync` and `typescript/ast/is` API (child process; dispose() closes it)
   diagnostics.ts       # Maps TS pre-emit diagnostics to file+code+scope suppressions
   baseline.ts          # Dependency-free baseline core shared with the plugin: filename, schema version, key, counts, parsing
   suppressions.ts      # Reads/writes .ts-suppressions.json, diff logic

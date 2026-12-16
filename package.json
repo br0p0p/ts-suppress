@@ -51,7 +51,7 @@
   },
   "devDependencies": {
     "@types/node": "^24",
-    "@typescript/native": "npm:typescript@7.1.0-dev.20261008.1",
+    "@typescript/native": "npm:typescript@^7.1.1-rc",
     "@vitest/coverage-v8": "^3.2.4",
     "fast-check": "^4.7.0",
     "husky": "^9.1.7",

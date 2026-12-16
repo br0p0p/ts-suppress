@@ -55,5 +55,5 @@ Entries are matched by count per `file + code + scope`. Three identical entries 
 
 ## Requirements
 
-- TypeScript 5.9, 6, or 7.1+ (7.1+ uses the native `typescript/unstable/*` API automatically). On 7.0, upgrade or alias `"typescript": "npm:@typescript/typescript6@^6"` (see the README's "Using with TypeScript 7").
+- TypeScript 5.9, 6, or 7.1+ (7.1+ uses the native `typescript/sync` and `typescript/ast/is` API automatically). On 7.0, upgrade or alias `"typescript": "npm:@typescript/typescript6@^6"` (see the README's "Using with TypeScript 7").
 - A file named `tsconfig.json` at or above the working directory. Each package in a monorepo has its own `.ts-suppressions.json`. Solution-style roots (only `references`) are rejected, so run once per package.

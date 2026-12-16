@@ -1,5 +1,5 @@
-import type * as Sync from "@typescript/native/unstable/sync";
-import type * as AstIs from "@typescript/native/unstable/ast/is";
+import type * as Sync from "@typescript/native/sync";
+import type * as AstIs from "@typescript/native/ast/is";
 import { LogLevels } from "consola";
 import { dirname } from "node:path";
 import { logger } from "../logger.js";
@@ -9,8 +9,8 @@ import { assertLeafProject, findTsConfig } from "../project.js";
 import type { ProjectDiagnostic, TsProject } from "../project.js";
 
 // Types come from the dev-only `@typescript/native` alias (TypeScript 7.1); at
-// runtime the consumer's own `typescript/unstable/*` modules are passed in, so
-// whatever TypeScript 7 they installed is what runs.
+// runtime the consumer's own `typescript/sync` and `typescript/ast/is` modules
+// are passed in, so whatever TypeScript 7 they installed is what runs.
 export type NativeSync = typeof Sync;
 export type NativeAstIs = typeof AstIs;
 type Diagnostic = Sync.Diagnostic;

@@ -2,7 +2,7 @@ import type ts from "typescript";
 
 /**
  * The AST predicates and traversal scope resolution needs. Typed against the
- * classic API; TypeScript 7's native AST (`typescript/unstable/ast/is`) has the
+ * classic API; TypeScript 7's native AST (`typescript/ast/is`) has the
  * same structural shape, so one implementation serves every backend.
  */
 export type ScopeAst = Pick<
