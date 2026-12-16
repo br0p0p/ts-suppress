@@ -80,6 +80,7 @@ Run focused tests with `pnpm test <file-pattern>` (filters test files) or `pnpm 
 - `leaf-with-refs/` — a legitimate leaf project that declares inputs _and_ has `references`. Regression guard: this one must keep working.
 - `composite-leaf/` — a leaf that omits `files`/`include` _and_ references a sibling, so the default glob sweeps both. The common monorepo package shape; regression guard against over-rejecting.
 - `empty-refs/` — `"include": []` plus `"references": []`. An empty `references` key silences TypeScript's own no-inputs error, which is what makes the fallback throw in `createProject` reachable.
+- `removed-option/` — sets `baseUrl`, which TypeScript 7 removed. The native backend must throw on it rather than pass `check` while `tsc` fails. Also in `.oxlintrc.json` `ignorePatterns`.
 
 ## Gotchas
 

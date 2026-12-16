@@ -106,12 +106,16 @@ export function createNativeProject(
         ].sort(compareDiagnostics);
 
         const result: ProjectDiagnostic[] = [];
+        const unlocated: Diagnostic[] = [];
         let previous: Diagnostic | undefined;
         for (const diag of all) {
           // getPreEmitDiagnostics deduplicates identical diagnostics.
           if (previous && compareDiagnostics(previous, diag) === 0) continue;
           previous = diag;
-          if (!diag.fileName) continue;
+          if (!diag.fileName) {
+            if (diag.category === sync.DiagnosticCategory.Error) unlocated.push(diag);
+            continue;
+          }
 
           let scope = "";
           const sourceFile = program.getSourceFile(diag.fileName);
@@ -127,6 +131,15 @@ export function createNativeProject(
           };
           original.set(record, diag);
           result.push(record);
+        }
+        // Errors with no file (e.g. tsconfig options TypeScript 7 removed, like
+        // `baseUrl`) fail tsc but can't be keyed to a scope, so refuse to run
+        // instead of reporting a clean check.
+        if (unlocated.length > 0) {
+          throw new Error(
+            `TypeScript rejected the configuration in ${tsConfigFilePath}:\n` +
+              sync.formatDiagnostics(unlocated, api).trimEnd(),
+          );
         }
         return result;
       },

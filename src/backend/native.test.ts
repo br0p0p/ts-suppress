@@ -74,3 +74,12 @@ test.each([
 test("native backend reports every config error", () => {
   expect(() => loadNative(fixture("bad-config"))).toThrow(/target[\s\S]*strict/);
 });
+
+test("native backend refuses tsconfig options TypeScript 7 removed instead of passing", () => {
+  const getDiagnostics = () =>
+    withProject(
+      () => loadNative(fixture("removed-option")),
+      (p) => p.getDiagnostics(),
+    );
+  expect(getDiagnostics).toThrow(/removed-option[\\/]tsconfig\.json[\s\S]*TS5102[\s\S]*baseUrl/);
+});
