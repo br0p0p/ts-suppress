@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, relative, isAbsolute } from "node:path";
+import { pathToFileURL } from "node:url";
 import { logger } from "./logger.js";
 import type { NativeAstIs, NativeSync } from "./backend/native.js";
 
@@ -85,44 +87,69 @@ export function assertLeafProject(
 
 /**
  * Load the project owning the nearest tsconfig.json. Returns the project and the
- * resolved project root (directory containing tsconfig.json).
+ * resolved project root (directory containing tsconfig.json). `compiler` names
+ * the package to load TypeScript from, like ts-loader's `compiler` option.
  */
 export async function loadProject(
   cwd: string,
+  compiler = "typescript",
 ): Promise<{ project: TsProject; projectRoot: string }> {
-  // On TypeScript 7 the "typescript" entry point is just version info, and the
-  // compiler API lives under `typescript/sync` and `typescript/ast/is`, which don't exist on 5.9
-  // or 6. So each backend is imported only once the version says it can load.
-  const { version } = (await import("typescript")).default;
+  // On TypeScript 7 the package entry point is just version info, and the
+  // compiler API lives under `<pkg>/sync` and `<pkg>/ast/is`, which don't exist
+  // on 5.9 or 6. So each backend is imported only once the version says it can load.
+  const load = moduleLoader(cwd, compiler);
+  const { version } = ((await load("")) as { default: { version: string } }).default;
   const [major = 0, minor = 0] = version.split(".").map(Number);
   if (major < 7) {
+    if (compiler !== "typescript") {
+      throw new Error(
+        `--compiler ${compiler} is TypeScript ${version}, but --compiler only loads TypeScript 7.1 or later.\n` +
+          `For TypeScript 5.9 or 6, install it as "typescript" and drop --compiler.`,
+      );
+    }
     logger.debug(`backend: classic (typescript ${version})`);
     const { createClassicProject } = await import("./backend/classic.js");
     return createClassicProject(cwd);
   }
   if (major === 7 && minor < 1) {
     throw new Error(
-      `ts-suppress supports TypeScript 7.1 or later natively, but the installed "typescript" is ${version}.\n` +
+      `ts-suppress supports TypeScript 7.1 or later natively, but the installed "${compiler}" is ${version}.\n` +
         `Upgrade to TypeScript 7.1+, or keep 7.0 for tsc and point "typescript" at TypeScript 6 in package.json:\n` +
         `  "typescript": "npm:@typescript/typescript6@^6",\n` +
         `  "@typescript/native": "npm:typescript@~7.0"`,
     );
   }
-  logger.debug(`backend: native (typescript ${version})`);
+  logger.debug(`backend: native (${compiler} ${version})`);
   const { createNativeProject } = await import("./backend/native.js");
-  const [sync, is] = await loadNativeModules();
+  const [sync, is] = (await Promise.all([load("/sync"), load("/ast/is")])) as [
+    NativeSync,
+    NativeAstIs,
+  ];
   return createNativeProject(cwd, sync, is);
 }
 
-type NativeModules = [NativeSync, NativeAstIs];
-
 /**
- * The consumer's own TypeScript 7 API modules. Specifiers live in variables so
- * the dev typecheck (where "typescript" is TypeScript 6) doesn't try to resolve
- * them; backend/native.ts has the real types.
+ * Import `<compiler><subpath>`. The default `typescript` is ts-suppress's peer,
+ * so it resolves from here. Any other package isn't a dependency of ts-suppress
+ * (pnpm wouldn't let it see one), so it resolves from the project. Specifiers
+ * are built at runtime so the dev typecheck, where "typescript" is TypeScript 6,
+ * doesn't try to resolve TS 7 subpaths; backend/native.ts has the real types.
  */
-async function loadNativeModules(): Promise<NativeModules> {
-  const syncSpecifier = "typescript/sync";
-  const isSpecifier = "typescript/ast/is";
-  return Promise.all([import(syncSpecifier), import(isSpecifier)]) as Promise<NativeModules>;
+function moduleLoader(cwd: string, compiler: string): (subpath: string) => Promise<unknown> {
+  if (compiler === "typescript") {
+    return (subpath) => (subpath ? import(`typescript${subpath}`) : import("typescript"));
+  }
+  const require = createRequire(join(cwd, "package.json"));
+  return (subpath) => {
+    let path: string;
+    try {
+      path = require.resolve(compiler + subpath);
+    } catch {
+      throw new Error(
+        `--compiler ${compiler}: cannot find "${compiler + subpath}" from ${cwd}.\n` +
+          `Install TypeScript 7.1+ under that name, e.g. "${compiler}": "npm:typescript@^7.1.2".`,
+      );
+    }
+    return import(pathToFileURL(path).href);
+  };
 }

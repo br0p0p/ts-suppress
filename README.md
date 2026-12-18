@@ -84,6 +84,8 @@ Prefer `prune` after fixing errors. It only removes entries, so any new error yo
 
 Every command accepts `--log-level <level>` (`silent`, `error`, `warn`, `log`, `info` (default), `debug`, `trace`, `verbose`). Use `--log-level debug` to print each error's file, scope, and full message when a suppression doesn't match the error you expected. `update` and `prune` also list each added or removed entry at that level.
 
+`suppress`, `check`, `update` and `prune` also accept `--compiler <package>` to load TypeScript from a package other than `typescript`. See [Keeping `typescript` on TypeScript 6](#keeping-typescript-on-typescript-6).
+
 ### Keep the formatter away from the file
 
 Prettier and oxfmt expand the one-entry-per-line layout, which makes diffs and merges noisier. Add `.ts-suppressions.json` to your formatter's ignore file (`.prettierignore`, `.oxfmtignore`, …) by hand. On a fresh project you can instead run `ts-suppress init --ignore` **before** `suppress`, which does this for you. Don't run `init` once a baseline exists: it replaces the baseline with an empty file.
@@ -170,15 +172,31 @@ The plugin needs a tsserver from TypeScript 5.9 or 6. TypeScript 7's native lang
 
 On TypeScript 7.1 and later, the CLI uses TypeScript's native API (`typescript/sync` and `typescript/ast/is`) automatically, with no extra setup. Run with `--log-level debug` to see which backend was picked (`classic` or `native`).
 
+### Keeping `typescript` on TypeScript 6
+
+The [editor plugin](#editor-integration) needs TypeScript 6, because TypeScript 7's language server doesn't load tsserver plugins yet. Tools such as typescript-eslint may also still need the TypeScript 6 JS API. You can keep `typescript` on TypeScript 6 for those, install TypeScript 7 next to it, and point ts-suppress at TypeScript 7 with `--compiler`, like ts-loader's `compiler` option:
+
+```json
+{
+  "devDependencies": {
+    "typescript": "npm:@typescript/typescript6@^6",
+    "@typescript/native": "npm:typescript@^7.1.2"
+  },
+  "scripts": {
+    "typecheck": "ts-suppress check --compiler @typescript/native"
+  }
+}
+```
+
+`--compiler` works on `suppress`, `check`, `update` and `prune`. It takes any package name that resolves from the project to TypeScript 7.1 or later. Pass it to every command, so the baseline is recorded and checked by the same compiler.
+
 ### Moving from the TypeScript 6 alias to 7.1
 
 If you set up the [TypeScript 7.0 alias](#typescript-70), `typescript` still points at TypeScript 6, so ts-suppress keeps using it even after `@typescript/native` moves to 7.1. To switch:
 
 1. Remove the tsconfig options TypeScript 7 dropped (`baseUrl`, `moduleResolution: "node"`, `target: "es5"`, …). Like `tsc`, ts-suppress exits `1` on them under 7.1.
-2. Replace both entries with `"typescript": "^7.1.0"`.
+2. Either replace both entries with `"typescript": "^7.1.0"`, or [keep the alias](#keeping-typescript-on-typescript-6), move `@typescript/native` to `^7.1.2` and add `--compiler @typescript/native`.
 3. Run `ts-suppress check`. TypeScript 6 and 7 can report slightly different errors. If `check` fails, run `ts-suppress update` and review the change to `.ts-suppressions.json`. Message wording isn't part of the key, so wording changes alone don't cause churn.
-
-Keep the alias if you use the [editor plugin](#editor-integration), since TypeScript 7's language server doesn't load tsserver plugins yet, or if other tools in the repo still need the TypeScript 6 JS API.
 
 ### TypeScript 7.0
 
