@@ -81,6 +81,7 @@ Run focused tests with `pnpm test <file-pattern>` (filters test files) or `pnpm 
 - `composite-leaf/` — a leaf that omits `files`/`include` _and_ references a sibling, so the default glob sweeps both. The common monorepo package shape; regression guard against over-rejecting.
 - `empty-refs/` — `"include": []` plus `"references": []`. An empty `references` key silences TypeScript's own no-inputs error, which is what makes the fallback throw in `createProject` reachable.
 - `removed-option/` — sets `baseUrl`, which TypeScript 7 removed. The native backend must throw on it rather than pass `check` while `tsc` fails. Also in `.oxlintrc.json` `ignorePatterns`.
+- `eof-unterminated/` — an unterminated class with no trailing newline, so TypeScript reports `'}' expected` at end of file. Listed in both `.oxlintrc.json` and `.oxfmtrc.json` `ignorePatterns`: a formatter would add the newline and move the error.
 
 ## Gotchas
 

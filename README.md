@@ -129,7 +129,7 @@ Renaming or moving a declaration changes the scope of the errors inside it. `che
 
 The file carries a `"version"` field. When a release changes how scopes are computed, the new CLI warns when it reads an older file. Run `ts-suppress update` to re-key it; it rewrites the file at the current version even if no entry changed. Until then, the [editor plugin](#editor-integration) leaves every error as is.
 
-Version 2 changed the scope of errors inside members with literal or computed names (see [What counts as a scope](#what-counts-as-a-scope)). A version 1 file with such entries makes `check` report them as stale and unsuppressed until you run `update`. If the entry format itself changes and the CLI can't read the file, `ts-suppress suppress` rebuilds it from scratch. Files written before the field existed are still accepted.
+Version 2 changed the scope of errors inside members with literal or computed names (see [What counts as a scope](#what-counts-as-a-scope)), and of errors at the very end of a file (such as a missing `}`), which now take their enclosing scope instead of `""`. A version 1 file with such entries makes `check` report them as stale and unsuppressed until you run `update`. If the entry format itself changes and the CLI can't read the file, `ts-suppress suppress` rebuilds it from scratch. Files written before the field existed are still accepted.
 
 ## Monorepos and project references
 

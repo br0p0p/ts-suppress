@@ -253,7 +253,7 @@ describe("plugin", () => {
 // The golden baselines are what `suppress` writes for each fixture, so the plugin
 // must soften every diagnostic in them. Any key the plugin computes differently
 // from the CLI would surface here as a leftover error.
-describe.each(["basic", "scoped", "nested", "scoped-members"])(
+describe.each(["basic", "scoped", "nested", "scoped-members", "eof-unterminated"])(
   "plugin parity on the %s fixture",
   (name) => {
     const fixtureDir = resolve(fixturesRoot, name);

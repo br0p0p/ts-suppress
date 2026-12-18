@@ -7,8 +7,12 @@ export function findNodeAtPosition(
   sourceFile: ts.SourceFile,
   position: number,
 ): ts.Node | undefined {
+  const fileEnd = sourceFile.getEnd();
   function visit(node: ts.Node): ts.Node | undefined {
-    if (position >= node.getStart(sourceFile) && position < node.getEnd()) {
+    const end = node.getEnd();
+    // Exclusive end mid-file (a boundary belongs to the next node), inclusive at EOF for zero-width errors like "'}' expected".
+    const withinEnd = position < end || (position === end && end === fileEnd);
+    if (position >= node.getStart(sourceFile) && withinEnd) {
       return ast.forEachChild(node, visit) ?? node;
     }
     return undefined;

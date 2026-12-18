@@ -39,5 +39,10 @@
     "builtin": true
   },
   "globals": {},
-  "ignorePatterns": ["CHANGELOG.md", "fixtures/bad-config", "fixtures/removed-option"]
+  "ignorePatterns": [
+    "CHANGELOG.md",
+    "fixtures/bad-config",
+    "fixtures/removed-option",
+    "fixtures/eof-unterminated"
+  ]
 }

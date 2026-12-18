@@ -3,6 +3,7 @@
   "ignorePatterns": [
     "CHANGELOG.md",
     ".release-please-manifest.json",
-    "fixtures/**/.ts-suppressions.golden.json"
+    "fixtures/**/.ts-suppressions.golden.json",
+    "fixtures/eof-unterminated"
   ]
 }
