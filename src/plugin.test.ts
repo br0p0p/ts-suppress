@@ -4,14 +4,14 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { init } from "./plugin.js";
-import { SUPPRESSIONS_FILENAME } from "./baseline.js";
+import { SUPPRESSIONS_FILENAME, SUPPRESSIONS_SCHEMA_VERSION } from "./baseline.js";
 import type { Suppression } from "./types.js";
 
 const ROOT = "/proj";
 
 const fixturesRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "fixtures");
 
-const baseline = (suppressions: Suppression[], version = 1) =>
+const baseline = (suppressions: Suppression[], version = SUPPRESSIONS_SCHEMA_VERSION) =>
   JSON.stringify({ version, suppressions });
 
 /** Wrap a real LanguageService in the plugin, with tsserver's surroundings faked. */
@@ -200,8 +200,14 @@ describe("plugin", () => {
   test.each([
     ["no baseline file", undefined],
     ["invalid JSON", "{"],
-    ["an invalid entry", JSON.stringify({ version: 1, suppressions: [{ file: "a.ts" }] })],
-    ["another schema version", baseline([{ file: "a.ts", code: 2322, scope: "" }], 2)],
+    [
+      "an invalid entry",
+      JSON.stringify({ version: SUPPRESSIONS_SCHEMA_VERSION, suppressions: [{ file: "a.ts" }] }),
+    ],
+    [
+      "another schema version",
+      baseline([{ file: "a.ts", code: 2322, scope: "" }], SUPPRESSIONS_SCHEMA_VERSION + 1),
+    ],
   ])("passes diagnostics through unchanged with %s", (_, text) => {
     const { plugin, languageService, setBaseline } = inMemory({ "a.ts": 'const x: number = "s";' });
     setBaseline(text);
@@ -247,51 +253,54 @@ describe("plugin", () => {
 // The golden baselines are what `suppress` writes for each fixture, so the plugin
 // must soften every diagnostic in them. Any key the plugin computes differently
 // from the CLI would surface here as a leftover error.
-describe.each(["basic", "scoped", "nested"])("plugin parity on the %s fixture", (name) => {
-  const fixtureDir = resolve(fixturesRoot, name);
-  const configPath = resolve(fixtureDir, "tsconfig.json");
-  const parsed = ts.parseJsonConfigFileContent(
-    ts.readConfigFile(configPath, (f) => ts.sys.readFile(f)).config,
-    ts.sys,
-    fixtureDir,
-  );
-  const host: ts.LanguageServiceHost = {
-    getScriptFileNames: () => parsed.fileNames,
-    getScriptVersion: () => "1",
-    getScriptSnapshot: (f) => {
-      const text = ts.sys.readFile(f);
-      return text === undefined ? undefined : ts.ScriptSnapshot.fromString(text);
-    },
-    getCurrentDirectory: () => fixtureDir,
-    getCompilationSettings: () => parsed.options,
-    getDefaultLibFileName: (o) => ts.getDefaultLibFilePath(o),
-    fileExists: (f) => ts.sys.fileExists(f),
-    readFile: (f) => ts.sys.readFile(f),
-  };
-  const golden = readFileSync(resolve(fixtureDir, ".ts-suppressions.golden.json"), "utf-8");
-  const goldenCount = (JSON.parse(golden) as { suppressions: unknown[] }).suppressions.length;
+describe.each(["basic", "scoped", "nested", "scoped-members"])(
+  "plugin parity on the %s fixture",
+  (name) => {
+    const fixtureDir = resolve(fixturesRoot, name);
+    const configPath = resolve(fixtureDir, "tsconfig.json");
+    const parsed = ts.parseJsonConfigFileContent(
+      ts.readConfigFile(configPath, (f) => ts.sys.readFile(f)).config,
+      ts.sys,
+      fixtureDir,
+    );
+    const host: ts.LanguageServiceHost = {
+      getScriptFileNames: () => parsed.fileNames,
+      getScriptVersion: () => "1",
+      getScriptSnapshot: (f) => {
+        const text = ts.sys.readFile(f);
+        return text === undefined ? undefined : ts.ScriptSnapshot.fromString(text);
+      },
+      getCurrentDirectory: () => fixtureDir,
+      getCompilationSettings: () => parsed.options,
+      getDefaultLibFileName: (o) => ts.getDefaultLibFilePath(o),
+      fileExists: (f) => ts.sys.fileExists(f),
+      readFile: (f) => ts.sys.readFile(f),
+    };
+    const golden = readFileSync(resolve(fixtureDir, ".ts-suppressions.golden.json"), "utf-8");
+    const goldenCount = (JSON.parse(golden) as { suppressions: unknown[] }).suppressions.length;
 
-  const diagnosticsWith = (severity: string) => {
-    const { plugin } = createPlugin({
-      languageService: ts.createLanguageService(host),
-      projectName: configPath,
-      readBaseline: () => golden,
-      config: { severity },
+    const diagnosticsWith = (severity: string) => {
+      const { plugin } = createPlugin({
+        languageService: ts.createLanguageService(host),
+        projectName: configPath,
+        readBaseline: () => golden,
+        config: { severity },
+      });
+      return parsed.fileNames.flatMap((f) => [
+        ...plugin.getSyntacticDiagnostics(f),
+        ...plugin.getSemanticDiagnostics(f),
+      ]);
+    };
+
+    test("softens every diagnostic the CLI recorded", () => {
+      const diagnostics = diagnosticsWith("warning");
+      expect(goldenCount).toBeGreaterThan(0);
+      expect(diagnostics).toHaveLength(goldenCount);
+      expect(diagnostics.filter((d) => d.category !== ts.DiagnosticCategory.Warning)).toEqual([]);
     });
-    return parsed.fileNames.flatMap((f) => [
-      ...plugin.getSyntacticDiagnostics(f),
-      ...plugin.getSemanticDiagnostics(f),
-    ]);
-  };
 
-  test("softens every diagnostic the CLI recorded", () => {
-    const diagnostics = diagnosticsWith("warning");
-    expect(goldenCount).toBeGreaterThan(0);
-    expect(diagnostics).toHaveLength(goldenCount);
-    expect(diagnostics.filter((d) => d.category !== ts.DiagnosticCategory.Warning)).toEqual([]);
-  });
-
-  test('drops every diagnostic with "off"', () => {
-    expect(diagnosticsWith("off")).toEqual([]);
-  });
-});
+    test('drops every diagnostic with "off"', () => {
+      expect(diagnosticsWith("off")).toEqual([]);
+    });
+  },
+);
