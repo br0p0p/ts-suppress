@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.0](https://github.com/br0p0p/ts-suppress/compare/ts-suppress-v2.3.0...ts-suppress-v2.4.0) (2026-12-18)
+
+
+### Features
+
+* **cli:** add --compiler to load TypeScript from another package ([#66](https://github.com/br0p0p/ts-suppress/issues/66)) ([767173a](https://github.com/br0p0p/ts-suppress/commit/767173a7e2a600ef18b3adc9627f238247a802e0))
+
 ## [2.3.0](https://github.com/br0p0p/ts-suppress/compare/ts-suppress-v2.2.0...ts-suppress-v2.3.0) (2026-12-18)
 
 
