@@ -34,6 +34,7 @@ const LEAF_FIXTURES = [
   "scoped",
   "scoped-wrappers",
   "scoped-members",
+  "eof-unterminated",
   "nested/packages/app",
   "leaf-with-refs",
   "composite-leaf",

@@ -11,7 +11,8 @@ export const SUPPRESSIONS_FILENAME = ".ts-suppressions.json";
  * invalidate suppressions written by an older release; readSuppressions then
  * warns so the drift is visible rather than silent.
  */
-// 2: member names are unquoted and computed names are anonymous (#29).
+// 2: member names are unquoted and computed names are anonymous (#29); errors at
+// end of file take their enclosing scope (#33).
 export const SUPPRESSIONS_SCHEMA_VERSION = 2;
 
 /** Identity key: file + code + scope. Occurrences are counted, not deduped. */

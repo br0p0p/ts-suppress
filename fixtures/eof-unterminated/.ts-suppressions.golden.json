@@ -1,0 +1,4 @@
+{"version": 2, "suppressions": [
+  {"file":"index.ts","code":1005,"scope":"C.m"},
+  {"file":"index.ts","code":2322,"scope":"C.m"}
+]}
