@@ -40,7 +40,7 @@ yarn add -D ts-suppress
 bun add -d ts-suppress
 ```
 
-> **Note:** TypeScript 5.9 or 6 is a peer dependency. For TypeScript 7, see [Using with TypeScript 7](#using-with-typescript-7).
+> **Note:** TypeScript 5.9, 6, or 7.1+ is a peer dependency. See [Using with TypeScript 7](#using-with-typescript-7).
 
 ## Quick start
 
@@ -168,18 +168,32 @@ The plugin needs a tsserver from TypeScript 5.9 or 6. TypeScript 7's native lang
 
 ## Using with TypeScript 7
 
-TypeScript 7's `typescript` package no longer exposes the JS compiler API that ts-suppress uses. Keep TypeScript 7 for `tsc` and point `typescript` at TypeScript 6:
+On TypeScript 7.1 and later, the CLI uses TypeScript's native API (`typescript/sync` and `typescript/ast/is`) automatically, with no extra setup. Run with `--log-level debug` to see which backend was picked (`classic` or `native`).
+
+### Moving from the TypeScript 6 alias to 7.1
+
+If you set up the [TypeScript 7.0 alias](#typescript-70), `typescript` still points at TypeScript 6, so ts-suppress keeps using it even after `@typescript/native` moves to 7.1. To switch:
+
+1. Remove the tsconfig options TypeScript 7 dropped (`baseUrl`, `moduleResolution: "node"`, `target: "es5"`, …). Like `tsc`, ts-suppress exits `1` on them under 7.1.
+2. Replace both entries with `"typescript": "^7.1.0"`.
+3. Run `ts-suppress check`. TypeScript 6 and 7 can report slightly different errors. If `check` fails, run `ts-suppress update` and review the change to `.ts-suppressions.json`. Message wording isn't part of the key, so wording changes alone don't cause churn.
+
+Keep the alias if you use the [editor plugin](#editor-integration), since TypeScript 7's language server doesn't load tsserver plugins yet, or if other tools in the repo still need the TypeScript 6 JS API.
+
+### TypeScript 7.0
+
+TypeScript 7.0's API predates the one ts-suppress builds on. Either upgrade to 7.1+ or keep 7.0 for `tsc` and point `typescript` at TypeScript 6:
 
 ```json
 {
   "devDependencies": {
     "typescript": "npm:@typescript/typescript6@^6",
-    "@typescript/native": "npm:typescript@^7"
+    "@typescript/native": "npm:typescript@~7.0"
   }
 }
 ```
 
-`tsc` still runs TypeScript 7 (the TypeScript 6 package only ships a `tsc6` bin). TypeScript 6 and 7 can report slightly different errors, so a baseline recorded under 6 may need an `update` once 7 is your checker. Message wording isn't part of the key, so wording changes alone don't cause churn.
+`tsc` still runs TypeScript 7 (the TypeScript 6 package only ships a `tsc6` bin), while ts-suppress checks with TypeScript 6.
 
 ## Comparison with ts-bulk-suppress
 
