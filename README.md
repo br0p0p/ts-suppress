@@ -166,6 +166,8 @@ Editors get their errors from tsserver, the TypeScript language service, not fro
 
 tsserver only loads `compilerOptions.plugins` from the project's own `node_modules` when the editor runs the workspace's TypeScript. In VS Code, run **TypeScript: Select TypeScript Version** and pick **Use Workspace Version**. To prompt everyone on the team to do the same, commit `"typescript.tsdk": "node_modules/typescript/lib"` and `"typescript.enablePromptUseWorkspaceTsdk": true` in `.vscode/settings.json`. In other editors, check that the language server uses the project's `typescript` package rather than a bundled copy.
 
+If `typescript` is the `@typescript/typescript6` alias (see [Keeping `typescript` on TypeScript 6](#keeping-typescript-on-typescript-6)), `node_modules/typescript/lib` has no `tsserver.js`: that package loads TypeScript 6 from its `@typescript/old` dependency. Point `typescript.tsdk` at `node_modules/@typescript/old/lib` instead. With pnpm, first add `public-hoist-pattern[]=@typescript/old` to `.npmrc` and reinstall, so that path exists.
+
 The plugin needs a tsserver from TypeScript 5.9 or 6. TypeScript 7's native language server doesn't load tsserver plugins yet.
 
 ## Using with TypeScript 7
