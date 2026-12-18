@@ -20,6 +20,11 @@ const LOG_LEVEL_FLAG = [
   `Log level: ${LOG_LEVEL_NAMES.join("|")} (default: info)`,
 ] as const;
 
+const COMPILER_FLAG = [
+  "--compiler <package>",
+  "Package to load TypeScript from (default: typescript)",
+] as const;
+
 function applyLogLevel(options: { logLevel?: string }): void {
   if (!options.logLevel) return;
   try {
@@ -51,9 +56,10 @@ async function runAction(fn: () => Promise<unknown>): Promise<void> {
 
 /** Load the project for the current directory and always release it afterwards. */
 async function withProject<T>(
+  compiler: string | undefined,
   fn: (project: TsProject, projectRoot: string) => Promise<T>,
 ): Promise<T> {
-  const { project, projectRoot } = await loadProject(process.cwd());
+  const { project, projectRoot } = await loadProject(process.cwd(), compiler);
   try {
     return await fn(project, projectRoot);
   } finally {
@@ -83,42 +89,47 @@ cli
 cli
   .command("suppress", "Snapshot all current TypeScript errors into .ts-suppressions.json")
   .option(...LOG_LEVEL_FLAG)
+  .option(...COMPILER_FLAG)
   .example("ts-suppress suppress   # Baseline all current errors (overwrites existing file)")
   .example("ts-suppress suppress --log-level debug   # Trace each error's scope and message")
-  .action(async (options: { logLevel?: string }) => {
+  .action(async (options: { logLevel?: string; compiler?: string }) => {
     applyLogLevel(options);
-    await runAction(() => withProject(runSuppress));
+    await runAction(() => withProject(options.compiler, runSuppress));
   });
 
 cli
   .command("update", "Add new suppressions and remove stale ones")
   .alias("fix")
   .option(...LOG_LEVEL_FLAG)
+  .option(...COMPILER_FLAG)
   .example("ts-suppress update   # Re-sync suppressions after editing code")
   .example("ts-suppress fix      # Same as update")
-  .action(async (options: { logLevel?: string }) => {
+  .action(async (options: { logLevel?: string; compiler?: string }) => {
     applyLogLevel(options);
-    await runAction(() => withProject(runUpdate));
+    await runAction(() => withProject(options.compiler, runUpdate));
   });
 
 cli
   .command("prune", "Remove stale suppressions without adding new ones")
   .option(...LOG_LEVEL_FLAG)
+  .option(...COMPILER_FLAG)
   .example("ts-suppress prune   # Drop suppressions for errors you have fixed")
-  .action(async (options: { logLevel?: string }) => {
+  .action(async (options: { logLevel?: string; compiler?: string }) => {
     applyLogLevel(options);
-    await runAction(() => withProject(runPrune));
+    await runAction(() => withProject(options.compiler, runPrune));
   });
 
 cli
   .command("check", "Check for unsuppressed errors and stale suppressions")
   .option(...LOG_LEVEL_FLAG)
+  .option(...COMPILER_FLAG)
   .example((name) => `${name} check`)
-  .action(async (options: { logLevel?: string }) => {
+  .example((name) => `${name} check --compiler @typescript/native   # Check with TypeScript 7`)
+  .action(async (options: { logLevel?: string; compiler?: string }) => {
     applyLogLevel(options);
     await runAction(async () => {
       // process.exit skips `finally`, so exit only after withProject released the project.
-      const { exitCode } = await withProject(runCheck);
+      const { exitCode } = await withProject(options.compiler, runCheck);
       if (exitCode !== 0) process.exit(exitCode);
     });
   });

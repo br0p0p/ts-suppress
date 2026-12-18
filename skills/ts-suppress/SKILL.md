@@ -27,7 +27,7 @@ Baselined errors still show in the editor and in plain `tsc` output. That's expe
 | `ts-suppress prune`    | Remove stale entries only. Never adds                                                                                                                                                                   |
 | `ts-suppress update`   | Add new errors and remove stale entries (alias: `fix`)                                                                                                                                                  |
 
-**Flags:** `--log-level <level>` on every command (`debug` prints each error's file, scope, and message; `update`/`prune` list each added or removed entry), `--help` / `-h`, `--version` / `-v`
+**Flags:** `--log-level <level>` on every command (`debug` prints each error's file, scope, and message; `update`/`prune` list each added or removed entry), `--compiler <package>` on `suppress`/`check`/`update`/`prune` (load TypeScript 7.1+ from another package, e.g. `@typescript/native` when `typescript` stays on 6; pass the same value to every command), `--help` / `-h`, `--version` / `-v`
 
 ## Adopting a stricter option
 
@@ -55,5 +55,5 @@ Entries are matched by count per `file + code + scope`. Three identical entries 
 
 ## Requirements
 
-- TypeScript 5.9, 6, or 7.1+ (7.1+ uses the native `typescript/sync` and `typescript/ast/is` API automatically). On 7.0, upgrade or alias `"typescript": "npm:@typescript/typescript6@^6"` (see the README's "Using with TypeScript 7").
+- TypeScript 5.9, 6, or 7.1+ (7.1+ uses the native `typescript/sync` and `typescript/ast/is` API automatically; with `typescript` kept on 6, pass `--compiler @typescript/native`). On 7.0, upgrade or alias `"typescript": "npm:@typescript/typescript6@^6"` (see the README's "Using with TypeScript 7").
 - A file named `tsconfig.json` at or above the working directory. Each package in a monorepo has its own `.ts-suppressions.json`. Solution-style roots (only `references`) are rejected, so run once per package.
