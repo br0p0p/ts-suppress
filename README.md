@@ -96,7 +96,7 @@ Each entry identifies one error by three fields:
 { "file": "src/api.ts", "code": 2322, "scope": "UserService.validate" }
 ```
 
-- **file**: path relative to the directory containing `tsconfig.json`
+- **file**: path relative to the directory containing `tsconfig.json`, always with `/` so a baseline written on Windows also matches on Linux and macOS
 - **code**: the TypeScript error code (`2322` is TS2322)
 - **scope**: the dot-path of named declarations enclosing the error, or `""` at module level
 
