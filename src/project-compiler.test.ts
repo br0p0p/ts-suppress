@@ -26,7 +26,7 @@ test("--compiler @typescript/native checks with TypeScript 7 and keys errors lik
 
 test("--compiler names a missing package and how to install it", async () => {
   await expect(loadProject(scopedFixture, "no-such-ts")).rejects.toThrow(
-    /no-such-ts[\s\S]*npm:typescript@\^7/,
+    /no-such-ts.*Cannot find module[\s\S]*npm:typescript@\^7/,
   );
 });
 
@@ -36,12 +36,31 @@ afterEach(async () => {
   tempDir = undefined;
 });
 
-test("--compiler refuses a TypeScript 6 package, which only loads as `typescript`", async () => {
+/** A project whose node_modules/fake-ts reports `version`. */
+async function projectWithFakeCompiler(version: string): Promise<string> {
   tempDir = await mkdtemp(resolve(tmpdir(), "ts-suppress-compiler-"));
-  const pkg = resolve(tempDir, "node_modules/ts6");
+  const pkg = resolve(tempDir, "node_modules/fake-ts");
   await mkdir(pkg, { recursive: true });
-  await writeFile(resolve(pkg, "package.json"), '{"name":"ts6","main":"index.js"}');
-  await writeFile(resolve(pkg, "index.js"), 'module.exports = { version: "6.0.3" };');
+  await writeFile(resolve(pkg, "package.json"), '{"name":"fake-ts","main":"index.js"}');
+  await writeFile(resolve(pkg, "index.js"), `module.exports = { version: "${version}" };`);
   await writeFile(resolve(tempDir, "tsconfig.json"), "{}");
-  await expect(loadProject(tempDir, "ts6")).rejects.toThrow(/6\.0\.3[\s\S]*"typescript"/);
+  return tempDir;
+}
+
+test("--compiler refuses a TypeScript 6 package, which only loads as `typescript`", async () => {
+  const dir = await projectWithFakeCompiler("6.0.3");
+  await expect(loadProject(dir, "fake-ts")).rejects.toThrow(/6\.0\.3[\s\S]*"typescript"/);
+});
+
+test("--compiler on TypeScript 7.0 says to upgrade that package, not to alias", async () => {
+  const dir = await projectWithFakeCompiler("7.0.2");
+  const error = loadProject(dir, "fake-ts");
+  await expect(error).rejects.toThrow(/fake-ts is TypeScript 7\.0\.2[\s\S]*npm:typescript@\^7\.1/);
+  await expect(error).rejects.not.toThrow(/typescript6/);
+});
+
+test("--compiler keeps the resolver's reason when a package lacks the TS 7 API", async () => {
+  // Reports 7.1 but has no ./sync, like a package that isn't TypeScript 7 at all.
+  const dir = await projectWithFakeCompiler("7.1.2");
+  await expect(loadProject(dir, "fake-ts")).rejects.toThrow(/fake-ts\/sync.*Cannot find module/);
 });

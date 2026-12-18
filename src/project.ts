@@ -112,8 +112,14 @@ export async function loadProject(
     return createClassicProject(cwd);
   }
   if (major === 7 && minor < 1) {
+    if (compiler !== "typescript") {
+      throw new Error(
+        `--compiler ${compiler} is TypeScript ${version}, but ts-suppress needs 7.1 or later.\n` +
+          `Upgrade it, e.g. "${compiler}": "npm:typescript@^7.1.2", or drop --compiler to check with "typescript".`,
+      );
+    }
     throw new Error(
-      `ts-suppress supports TypeScript 7.1 or later natively, but the installed "${compiler}" is ${version}.\n` +
+      `ts-suppress supports TypeScript 7.1 or later natively, but the installed "typescript" is ${version}.\n` +
         `Upgrade to TypeScript 7.1+, or keep 7.0 for tsc and point "typescript" at TypeScript 6 in package.json:\n` +
         `  "typescript": "npm:@typescript/typescript6@^6",\n` +
         `  "@typescript/native": "npm:typescript@~7.0"`,
@@ -144,10 +150,11 @@ function moduleLoader(cwd: string, compiler: string): (subpath: string) => Promi
     let path: string;
     try {
       path = require.resolve(compiler + subpath);
-    } catch {
+    } catch (e) {
       throw new Error(
-        `--compiler ${compiler}: cannot find "${compiler + subpath}" from ${cwd}.\n` +
+        `--compiler ${compiler}: cannot load "${compiler + subpath}" from ${cwd}: ${(e as Error).message.split("\n")[0]}\n` +
           `Install TypeScript 7.1+ under that name, e.g. "${compiler}": "npm:typescript@^7.1.2".`,
+        { cause: e },
       );
     }
     return import(pathToFileURL(path).href);
