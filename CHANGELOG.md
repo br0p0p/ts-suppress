@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/br0p0p/ts-suppress/compare/ts-suppress-v2.2.0...ts-suppress-v2.3.0) (2026-12-18)
+
+
+### Features
+
+* native TypeScript 7.1 backend ([#60](https://github.com/br0p0p/ts-suppress/issues/60)) ([028eb17](https://github.com/br0p0p/ts-suppress/commit/028eb1781f18b5f3a09b9fa5012f2d590ac8af54))
+
 ## [2.2.0](https://github.com/br0p0p/ts-suppress/compare/ts-suppress-v2.1.0...ts-suppress-v2.2.0) (2026-12-04)
 
 
