@@ -41,15 +41,15 @@ Baselined errors still show in the editor and in plain `tsc` output. That's expe
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "suppressions": [{ "file": "src/utils.ts", "code": 2322, "scope": "MyClass.myMethod" }]
 }
 ```
 
-- **version**: schema version the file was written under
+- **version**: schema version the file was written under. If the CLI warns that the file uses an older version, run `update` once to re-key it
 - **file**: path relative to the `tsconfig.json` directory
 - **code**: TypeScript error code
-- **scope**: dot-path of enclosing named declarations (functions, classes, methods, `get:x`/`set:x` accessors, interfaces, type aliases, enums, namespaces, and variables/properties holding a function, class, object literal, or a call wrapping one). `""` for module level. Blocks and plain-value variables don't count.
+- **scope**: dot-path of enclosing named declarations (functions, classes, methods, `get:x`/`set:x` accessors, interfaces, type aliases, enums, namespaces, and variables/properties holding a function, class, object literal, or a call wrapping one). `""` for module level. Blocks and plain-value variables don't count. Literal member names appear without quotes (`weird-key`, `123`), `#private` names keep the `#`, and computed names (`[key]`) add no segment.
 
 Entries are matched by count per `file + code + scope`. Three identical entries cover three errors of that code in that scope.
 
