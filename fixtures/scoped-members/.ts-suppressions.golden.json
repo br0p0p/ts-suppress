@@ -1,0 +1,9 @@
+{"version": 2, "suppressions": [
+  {"file":"scoped-members.ts","code":2322,"scope":"ComputedGetter"},
+  {"file":"scoped-members.ts","code":2322,"scope":"ComputedMethod"},
+  {"file":"scoped-members.ts","code":2322,"scope":"NumericMethod.123"},
+  {"file":"scoped-members.ts","code":2322,"scope":"objStringProp.handler-key"},
+  {"file":"scoped-members.ts","code":2322,"scope":"PrivateMethod.#secret"},
+  {"file":"scoped-members.ts","code":2322,"scope":"StringLiteralGetter.get:the-name"},
+  {"file":"scoped-members.ts","code":2322,"scope":"StringLiteralMethod.weird-key"}
+]}

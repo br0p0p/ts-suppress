@@ -33,6 +33,7 @@ const LEAF_FIXTURES = [
   "basic",
   "scoped",
   "scoped-wrappers",
+  "scoped-members",
   "nested/packages/app",
   "leaf-with-refs",
   "composite-leaf",

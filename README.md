@@ -115,6 +115,8 @@ Each entry identifies one error by three fields:
 
 Blocks (`if`, `for`, …), anonymous functions, and variables holding plain values (`const n = 5`) don't add a segment. An error inside them belongs to the nearest enclosing named scope.
 
+Member names written as string or numeric literals use their text without quotes (`"weird-key"() {}` gives `weird-key`), and `#private` names keep the `#`. Computed names (`[key]() {}`) don't add a segment, because their source changes with unrelated edits to the key.
+
 ### Matching
 
 `check` counts entries per `file + code + scope`. If a scope has three TS2322 errors, the file holds three identical entries. Fix one and `check` reports one stale entry. Add a fourth and `check` reports one unsuppressed error.
@@ -127,7 +129,9 @@ Renaming or moving a declaration changes the scope of the errors inside it. `che
 
 ### Schema version
 
-The file carries a `"version"` field. If a future release changes how scopes are computed, the new CLI warns when it reads an older file. Run `ts-suppress update` to re-key it. If the entry format itself changes and the CLI can't read the file, `ts-suppress suppress` rebuilds it from scratch. Files written before the field existed are still accepted.
+The file carries a `"version"` field. When a release changes how scopes are computed, the new CLI warns when it reads an older file. Run `ts-suppress update` to re-key it; it rewrites the file at the current version even if no entry changed. Until then, the [editor plugin](#editor-integration) leaves every error as is.
+
+Version 2 changed the scope of errors inside members with literal or computed names (see [What counts as a scope](#what-counts-as-a-scope)). A version 1 file with such entries makes `check` report them as stale and unsuppressed until you run `update`. If the entry format itself changes and the CLI can't read the file, `ts-suppress suppress` rebuilds it from scratch. Files written before the field existed are still accepted.
 
 ## Monorepos and project references
 
