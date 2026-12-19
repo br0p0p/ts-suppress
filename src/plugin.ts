@@ -8,6 +8,7 @@ import {
   countByKey,
   parseSuppressionFile,
   suppressionKey,
+  toPosixPath,
   validateSuppressionEntries,
 } from "./baseline.js";
 import type { Suppression } from "./types.js";
@@ -65,7 +66,7 @@ function create(typescript: typeof ts, info: ts.server.PluginCreateInfo): ts.Lan
     rest: () => readonly ts.Diagnostic[],
   ): D[] {
     if (own.length === 0) return own;
-    const file = relative(projectRoot, fileName);
+    const file = toPosixPath(relative(projectRoot, fileName));
     const entries = baseline.read()?.get(file);
     const sourceFile = ls.getProgram()?.getSourceFile(fileName);
     if (!entries || !sourceFile) return own;

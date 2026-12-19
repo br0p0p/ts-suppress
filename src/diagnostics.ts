@@ -1,6 +1,7 @@
 import { LogLevels } from "consola";
 import { relative } from "node:path";
 import { logger, styleStderr } from "./logger.js";
+import { toPosixPath } from "./baseline.js";
 import type { Suppression } from "./types.js";
 import type { ProjectDiagnostic, TsProject } from "./project.js";
 
@@ -43,13 +44,11 @@ export function formatDebugRecord(
  */
 export function collectDiagnostics(project: TsProject, projectRoot: string): DiagnosticRecord[] {
   const diagnostics = project.getDiagnostics();
-  if (logger.level >= LogLevels.debug) {
-    logger.debug(`diagnostics: ${diagnostics.length}`);
-  }
+  logger.debug(`diagnostics: ${diagnostics.length}`);
   const records: DiagnosticRecord[] = [];
 
   for (const diag of diagnostics) {
-    const filePath = relative(projectRoot, diag.fileName);
+    const filePath = toPosixPath(relative(projectRoot, diag.fileName));
     const { code, scope } = diag;
 
     if (logger.level >= LogLevels.debug) {
