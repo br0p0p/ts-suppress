@@ -100,6 +100,11 @@ export function createNativeProject(
           ...program.getConfigFileParsingDiagnostics(),
           ...program.getProgramDiagnostics(),
           ...program.getSyntacticDiagnostics(),
+          // Check files in program order first, as tsc does. The no-argument call
+          // checks them in thread-scheduling order, and TypeScript 7.1.2 drops some
+          // errors depending on that order (microsoft/TypeScript#65292), so baselines
+          // churn between runs. The later whole-program call returns cached results.
+          ...program.getSemanticDiagnostics(program.getSourceFileNames()),
           ...program.getGlobalDiagnostics(),
           ...program.getSemanticDiagnostics(),
           ...(options.declaration || options.composite ? program.getDeclarationDiagnostics() : []),
