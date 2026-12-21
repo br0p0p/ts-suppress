@@ -13,6 +13,15 @@ export const SUPPRESSIONS_FILENAME = ".ts-suppressions.json";
  */
 export const SUPPRESSIONS_SCHEMA_VERSION = 1;
 
+/**
+ * Baseline paths always use `/`. node:path.relative returns `\` on Windows, but
+ * the file is shared across platforms and matched by exact string. TypeScript
+ * itself treats `\` as a separator, so no real source path keeps one.
+ */
+export function toPosixPath(p: string): string {
+  return p.replaceAll("\\", "/");
+}
+
 /** Identity key: file + code + scope. Occurrences are counted, not deduped. */
 export function suppressionKey(s: Suppression): string {
   return `${s.file}\0${s.code}\0${s.scope}`;
@@ -84,5 +93,6 @@ export function validateSuppressionEntries(entries: unknown[], filePath: string)
       );
     }
   });
-  return entries as Suppression[];
+  // Files written on Windows before paths were normalized still match.
+  return (entries as Suppression[]).map((s) => ({ ...s, file: toPosixPath(s.file) }));
 }

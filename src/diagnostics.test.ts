@@ -13,6 +13,14 @@ const cleanProject = createInMemoryProject({
 });
 const cleanResults = collectDiagnostics(cleanProject, "/");
 
+test("collectDiagnostics emits forward-slash file paths", () => {
+  // TypeScript's own fileNames use `/`, so on POSIX this guards against a
+  // regression; baseline.test.ts covers the Windows separator itself.
+  for (const r of errorResults) {
+    expect(r.suppression.file).not.toContain("\\");
+  }
+});
+
 test("collects diagnostics from a project with errors", () => {
   expect(errorResults.length).toBeGreaterThan(0);
 });
@@ -119,12 +127,15 @@ describe("debug-level emission via consola mockTypes", () => {
     setLogLevel("info");
   });
 
-  test("no debug calls at default (info) level", () => {
+  test("only the summary is logged at default (info) level", () => {
     const project = createInMemoryProject({
       "a.ts": `export const bad: number = "s";`,
     });
     collectDiagnostics(project, "/");
-    expect(vi.mocked(logger.debug).mock.calls).toHaveLength(0);
+    // The mock records every call regardless of level, so this shows the
+    // per-record formatting stays behind its level guard; only the cheap
+    // summary is unguarded (consola drops it below debug level).
+    expect(vi.mocked(logger.debug).mock.calls).toEqual([["diagnostics: 1"]]);
   });
 
   test("one debug call per diagnostic at debug level (plus a summary)", () => {
