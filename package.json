@@ -1,6 +1,6 @@
 {
   "name": "ts-suppress",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Incremental TypeScript strictness adoption via bulk error suppression",
   "keywords": [
     "migration",
