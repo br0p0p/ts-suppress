@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.1](https://github.com/br0p0p/ts-suppress/compare/ts-suppress-v2.4.0...ts-suppress-v2.4.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **native:** check files in program order so TypeScript 7.1.2 drops the same errors every run ([#68](https://github.com/br0p0p/ts-suppress/issues/68)) ([e0ea609](https://github.com/br0p0p/ts-suppress/commit/e0ea60919ac8b899a94eff94b829adc034fa0866))
+
 ## [2.4.0](https://github.com/br0p0p/ts-suppress/compare/ts-suppress-v2.3.0...ts-suppress-v2.4.0) (2026-12-18)
 
 
