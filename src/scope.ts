@@ -21,10 +21,13 @@ export type ScopeAst = Pick<
   | "isInterfaceDeclaration"
   | "isMethodDeclaration"
   | "isModuleDeclaration"
+  | "isNumericLiteral"
   | "isObjectLiteralExpression"
+  | "isPrivateIdentifier"
   | "isPropertyAssignment"
   | "isPropertyDeclaration"
   | "isSetAccessorDeclaration"
+  | "isStringLiteral"
   | "isTypeAliasDeclaration"
   | "isVariableDeclaration"
 >;
@@ -56,13 +59,31 @@ export function buildScopePath(ast: ScopeAst, node: ts.Node): string {
   return parts.join(".");
 }
 
+/**
+ * A member name's scope segment: identifiers, `#private` names and string or
+ * numeric literals give their text without quotes. Computed names (`[a + b]`)
+ * give null, because their source changes with unrelated edits to the key; the
+ * error then anchors to the enclosing class or variable.
+ */
+function memberName(ast: ScopeAst, name: ts.PropertyName): string | null {
+  if (
+    ast.isIdentifier(name) ||
+    ast.isPrivateIdentifier(name) ||
+    ast.isStringLiteral(name) ||
+    ast.isNumericLiteral(name)
+  ) {
+    return name.text;
+  }
+  return null;
+}
+
 function getScopeName(ast: ScopeAst, node: ts.Node): string | null {
   if (ast.isFunctionDeclaration(node)) {
     return node.name?.text ?? null;
   }
 
   if (ast.isMethodDeclaration(node)) {
-    return ast.isIdentifier(node.name) ? node.name.text : node.name.getText();
+    return memberName(ast, node.name);
   }
 
   if (ast.isClassDeclaration(node)) {
@@ -86,13 +107,13 @@ function getScopeName(ast: ScopeAst, node: ts.Node): string | null {
   }
 
   if (ast.isGetAccessorDeclaration(node)) {
-    const name = ast.isIdentifier(node.name) ? node.name.text : node.name.getText();
-    return `get:${name}`;
+    const name = memberName(ast, node.name);
+    return name == null ? null : `get:${name}`;
   }
 
   if (ast.isSetAccessorDeclaration(node)) {
-    const name = ast.isIdentifier(node.name) ? node.name.text : node.name.getText();
-    return `set:${name}`;
+    const name = memberName(ast, node.name);
+    return name == null ? null : `set:${name}`;
   }
 
   if (ast.isConstructorDeclaration(node)) {
@@ -118,14 +139,14 @@ function getScopeName(ast: ScopeAst, node: ts.Node): string | null {
 
   if (ast.isPropertyDeclaration(node)) {
     if (node.initializer && hasNameableInitializer(ast, node.initializer)) {
-      return ast.isIdentifier(node.name) ? node.name.text : node.name.getText();
+      return memberName(ast, node.name);
     }
     return null;
   }
 
   if (ast.isPropertyAssignment(node)) {
     if (hasNameableInitializer(ast, node.initializer)) {
-      return ast.isIdentifier(node.name) ? node.name.text : node.name.getText();
+      return memberName(ast, node.name);
     }
     return null;
   }

@@ -15,7 +15,7 @@ import { SUPPRESSIONS_FILENAME, writeSuppressions } from "./suppressions.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixturesRoot = resolve(__dirname, "..", "fixtures");
 
-const FIXTURES = ["basic", "scoped", "nested"] as const;
+const FIXTURES = ["basic", "scoped", "nested", "scoped-members"] as const;
 
 describe("golden suppressions", () => {
   let tempDir: string;
